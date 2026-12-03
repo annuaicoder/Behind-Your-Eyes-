@@ -1,0 +1,49 @@
+BEHIND YOUR EYES
+
+Menu artwork
+Created for this project with the built-in OpenAI image generation tool.
+Asset: Assets/Interface/Menu Background.png
+
+Prompt
+Create a single 16:9 widescreen photorealistic background still for the original first-person horror game “Behind Your Eyes.” Background only, absolutely no lettering, typography, numbers, UI, logos, people or monsters. A rough one-room timber jungle cabin glows with one dim warm lantern on the porch and warm window amber, positioned on the right third and occupying roughly 26% of the image width, viewed at first-person eye height from a soaked dirt trail. Nighttime tropical jungle, dense tall wet blade grass, fern and broadleaf silhouettes in foreground, huge tree trunks and dangling vines, soft blue gray ground fog, scattered small rain streaks and wet highlights, desaturated teal green foliage. A very dark cluster of damp trunks and foliage on the left half provides low-detail negative space for the game title and New Game button, but keep the center trail and cabin clear. Cinematic photography with natural plausible lighting, cool moonlight from above and back, subtle fog layers, strong readable cabin silhouette, rich charcoal blacks, no concept-art paint texture, no glowing eyes, no compositional border, no overly bright daytime.
+
+Environment assets
+Poly Haven models and textures are provided under CC0.
+https://polyhaven.com/license
+https://polyhaven.com/a/island_tree_01
+https://polyhaven.com/a/island_tree_03
+https://polyhaven.com/a/fern_02
+https://polyhaven.com/a/grass_medium_02
+https://polyhaven.com/a/calathea_orbifolia_01
+https://polyhaven.com/a/rock_moss_set_02
+https://polyhaven.com/a/mud_forest
+https://polyhaven.com/a/forest_ground_04
+https://polyhaven.com/a/wood_planks_dirt
+The tree meshes were simplified for three detail levels. Tall grass geometry, palms, vines, the cabin, and the lanterns were created in Unity.
+
+Rainforest detail pass
+Additional CC0 forest-floor scans and meshes from Poly Haven.
+https://polyhaven.com/a/leaves_forest_ground
+https://polyhaven.com/a/forest_leaves_02
+https://polyhaven.com/a/dead_tree_trunk
+https://polyhaven.com/a/tree_stump_01
+https://polyhaven.com/a/kloofendal_overcast_puresky
+
+Autumn woodland
+Maple, birch, and spruce models from tevy, released under CC0. Converted for Unity and assigned regional color variants and distance detail.
+https://tevy.dev/models/sugar-maple
+https://tevy.dev/models/silver-birch
+https://tevy.dev/models/norway-spruce
+Field textures and photographic sky from Poly Haven, released under CC0.
+https://polyhaven.com/a/withered_grass
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/a/wasteland_clouds_puresky
+
+Cabin furniture
+The bed, sink, and wardrobe were copied from the Wild West project.
+
+Audio
+Rain, breathing, jungle ambience, and footsteps were created for Behind Your Eyes.
+
+Typography
+Cormorant Garamond is distributed under the SIL Open Font License, included with the project.

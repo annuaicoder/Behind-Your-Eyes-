@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10120f">
+  <title>Behind Your Eyes</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #10120f; }
+    #player { position: fixed; inset: 0; background: #10120f; }
+    #game { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 0.75rem;
+      padding: 1.5rem; text-align: center; color: #ebe9df; background: #10120f; }
+    #loading[hidden], button[hidden] { display: none; }
+    #title { font: 500 clamp(1.5rem, 5vw, 3rem) Georgia, serif; }
+    #status { max-width: 36em; font-size: 0.88rem; }
+    progress { width: min(14rem, 70vw); margin: auto; accent-color: #bfb689; }
+    button { position: absolute; right: max(0.65rem, env(safe-area-inset-right));
+      bottom: max(0.65rem, env(safe-area-inset-bottom)); padding: 0.55rem;
+      border: 1px solid #ffffff4d; border-radius: 0.25rem; color: white;
+      background: #181b15b8; opacity: 0.5; cursor: pointer; }
+    button:hover, button:focus-visible { opacity: 1; }
+    button svg { width: 1rem; height: 1rem; display: block; }
+  </style>
+</head>
+<body>
+  <main id="player" aria-label="Behind Your Eyes player">
+    <canvas id="game" tabindex="0" aria-label="Behind Your Eyes game"></canvas>
+    <div id="loading" role="status">
+      <div id="title">Behind Your Eyes</div>
+      <progress id="progress" max="1" value="0" aria-label="Loading game"></progress>
+      <span id="status">Loading demo…</span>
+    </div>
+    <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+      </svg>
+    </button>
+  </main>
+  <script>
+    const player = document.querySelector("#player");
+    const canvas = document.querySelector("#game");
+    const loading = document.querySelector("#loading");
+    const progress = document.querySelector("#progress");
+    const status = document.querySelector("#status");
+    const fullscreen = document.querySelector("#fullscreen");
+    const root = "Build/";
+    const config = {
+      dataUrl: root + "WebGL-final.data.unityweb",
+      frameworkUrl: root + "WebGL-final.framework.js.unityweb",
+      codeUrl: root + "WebGL-final.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Anas",
+      productName: "Behind Your Eyes",
+      productVersion: "0.1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25)
+    };
+
+
+    function streamGameData() {
+      const parts = ["WebGL-final.data.unityweb.part01", "WebGL-final.data.unityweb.part02", "WebGL-final.data.unityweb.part03"];
+      const dataUrl = new URL(config.dataUrl, document.baseURI).href;
+      const originalFetch = window.fetch;
+      // Let Unity read the pieces as one stream while the browser caches each file normally.
+      config.cacheControl = () => "no-store";
+      window.fetch = function (input, options) {
+        const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
+        if (url.href !== dataUrl) return originalFetch.call(window, input, options);
+        window.fetch = originalFetch;
+        let index = 0;
+        let reader;
+        let bytesRead = 0;
+        const controller = new AbortController();
+        const stream = new ReadableStream({
+          async pull(streamController) {
+            try {
+              while (reader || index < parts.length) {
+                if (!reader) {
+                  const response = await originalFetch.call(window, root + parts[index++], {
+                    signal: controller.signal
+                  });
+                  if (!response.ok || !response.body) {
+                    throw new Error("Game data download failed (" + response.status + ").");
+                  }
+                  reader = response.body.getReader();
+                }
+                const chunk = await reader.read();
+                if (!chunk.done) {
+                  bytesRead += chunk.value.byteLength;
+                  streamController.enqueue(chunk.value);
+                  return;
+                }
+                reader.releaseLock();
+                reader = undefined;
+              }
+              if (bytesRead !== 276092929) throw new Error("The game data download was incomplete.");
+              streamController.close();
+            } catch (error) {
+              showError(error);
+              streamController.error(error);
+            }
+          },
+          cancel() { controller.abort(); }
+        });
+        const nativeGzip = typeof DecompressionStream === "function";
+        const body = nativeGzip ? stream.pipeThrough(new DecompressionStream("gzip")) : stream;
+        return Promise.resolve(new Response(body, {
+          headers: { "Content-Type": "application/octet-stream",
+            "Content-Length": nativeGzip ? "321852145" : "276092929" }
+        }));
+      };
+    }
+
+    function showError(error) {
+      progress.hidden = true;
+      status.textContent = "The game could not start. " + (error.message || String(error));
+      console.error(error);
+    }
+
+    fullscreen.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await player.requestFullscreen();
+      } catch (error) {
+        console.warn("Fullscreen unavailable", error);
+      }
+      canvas.focus();
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      const label = document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen";
+      fullscreen.setAttribute("aria-label", label);
+      fullscreen.title = label;
+    });
+
+    if (location.protocol === "file:") {
+      showError("Open this build through a web server.");
+    } else {
+      const script = document.createElement("script");
+      script.src = root + "WebGL-final.loader.js";
+      script.onerror = () => showError("The Unity loader could not be downloaded.");
+      script.onload = () => {
+        streamGameData();
+        createUnityInstance(canvas, config, amount => {
+          progress.value = amount;
+        }).then(() => {
+          loading.hidden = true;
+          fullscreen.hidden = !document.fullscreenEnabled;
+          canvas.focus();
+        }).catch(showError);
+      };
+      document.body.append(script);
+    }
+  </script>
+</body>
+</html>
