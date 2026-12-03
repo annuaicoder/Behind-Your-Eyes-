@@ -1,0 +1,29 @@
+name: Publish WebGL demo ZIP
+on:
+  push:
+    branches: [webgl-zip-upload]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Package the browser build
+        run: |
+          archive="$RUNNER_TEMP/Behind-Your-Eyes-WebGL.zip"
+          zip -q -X -1 -r "$archive" index.html Build StreamingAssets
+          unzip -tq "$archive"
+      - name: Upload the demo ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create webgl-demo "$RUNNER_TEMP/Behind-Your-Eyes-WebGL.zip" \
+            --repo "$GITHUB_REPOSITORY" --target 8667c842a6bb5651e735bad48d4d8e23cddcbc36 --prerelease \
+            --title "Behind Your Eyes WebGL Demo" \
+            --notes "The ZIP contains the fullscreen browser demo and asset credits."
