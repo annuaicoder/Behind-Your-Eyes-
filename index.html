@@ -54,10 +54,11 @@
     const status = document.querySelector("#status");
     const fullscreen = document.querySelector("#fullscreen");
     const root = "Build/";
+    const buildVersion = "?v=98a6879a4cff";
     const config = {
-      dataUrl: root + "WebGL-final.data.unityweb",
-      frameworkUrl: root + "WebGL-final.framework.js.unityweb",
-      codeUrl: root + "WebGL-final.wasm.unityweb",
+      dataUrl: root + "WebGL-final.data.unityweb" + buildVersion,
+      frameworkUrl: root + "WebGL-final.framework.js.unityweb" + buildVersion,
+      codeUrl: root + "WebGL-final.wasm.unityweb" + buildVersion,
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Anas",
       productName: "Behind Your Eyes",
@@ -85,7 +86,7 @@
             try {
               while (reader || index < parts.length) {
                 if (!reader) {
-                  const response = await originalFetch.call(window, root + parts[index++], {
+                  const response = await originalFetch.call(window, root + parts[index++] + buildVersion, {
                     signal: controller.signal
                   });
                   if (!response.ok || !response.body) {
@@ -102,7 +103,7 @@
                 reader.releaseLock();
                 reader = undefined;
               }
-              if (bytesRead !== 276092929) throw new Error("The game data download was incomplete.");
+              if (bytesRead !== 276110984) throw new Error("The game data download was incomplete.");
               streamController.close();
             } catch (error) {
               showError(error);
@@ -115,7 +116,7 @@
         const body = nativeGzip ? stream.pipeThrough(new DecompressionStream("gzip")) : stream;
         return Promise.resolve(new Response(body, {
           headers: { "Content-Type": "application/octet-stream",
-            "Content-Length": nativeGzip ? "321852145" : "276092929" }
+            "Content-Length": nativeGzip ? "321848822" : "276110984" }
         }));
       };
     }
@@ -146,7 +147,7 @@
       showError("Open this build through a web server.");
     } else {
       const script = document.createElement("script");
-      script.src = root + "WebGL-final.loader.js";
+      script.src = root + "WebGL-final.loader.js" + buildVersion;
       script.onerror = () => showError("The Unity loader could not be downloaded.");
       script.onload = () => {
         streamGameData();
